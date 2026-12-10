@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 32" width="112" height="32" fill="none" role="img" aria-label="FSP logo">
+  <rect x="2" y="4" width="24" height="24" rx="6" fill="#4F46E5" />
+  <path d="M9 11.5H19M9 16H16.5M9 20.5H13.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="19" cy="20.5" r="2" fill="#A5B4FC" />
+  <text x="35" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" letter-spacing="-0.03em" fill="currentColor">FSP</text>
+</svg>

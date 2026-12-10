@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create an account — FSP</title>
+    <meta
+      name="description"
+      content="Create your FSP account to manage freelance clients, projects, time tracking, quotations, invoices, and payments."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Create an account — FSP" />
+    <meta
+      property="og:description"
+      content="Get started with FSP—quotes, time, invoices and payments in one place."
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/tokens.css" />
+    <link rel="stylesheet" href="./assets/css/base.css" />
+    <link rel="stylesheet" href="./assets/css/components.css" />
+    <link rel="stylesheet" href="./assets/css/pages.css" />
+    <script>
+      (function () {
+        document.documentElement.classList.add('js-enabled');
+        try {
+          var saved = localStorage.getItem('fsp-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container navbar">
+        <a href="./index.html" class="brand" aria-label="FSP home">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#4F46E5" />
+            <path d="M8 9.5H20M8 14H17M8 18.5H13.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="19.5" cy="18.5" r="2" fill="#A5B4FC" />
+          </svg>
+          <span>FSP</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html#features" class="nav-link">Features</a>
+          <a href="./index.html#how-it-works" class="nav-link">How it works</a>
+          <a href="./index.html#faq" class="nav-link">FAQ</a>
+          <a href="./contact.html" class="nav-link">Contact</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            data-theme-toggle
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+
+          <div class="nav-desktop-auth">
+            <a href="./login.html" class="btn btn-ghost btn-sm">Log in</a>
+            <a href="./signup.html" class="btn btn-primary btn-sm" aria-current="page">Get started</a>
+          </div>
+
+          <button
+            type="button"
+            class="menu-toggle"
+            data-menu-open
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="mobile-drawer-backdrop" data-menu-backdrop hidden></div>
+    <aside
+      id="mobile-drawer"
+      class="mobile-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile navigation"
+      hidden
+    >
+      <div class="mobile-drawer-header">
+        <a href="./index.html" class="brand" aria-label="FSP home">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#4F46E5" />
+            <path d="M8 9.5H20M8 14H17M8 18.5H13.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="19.5" cy="18.5" r="2" fill="#A5B4FC" />
+          </svg>
+          <span>FSP</span>
+        </a>
+        <button
+          type="button"
+          class="mobile-drawer-close"
+          data-menu-close
+          aria-label="Close navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="mobile-drawer-nav" aria-label="Mobile links">
+        <a href="./index.html#features" class="mobile-drawer-link" data-drawer-link>Features</a>
+        <a href="./index.html#how-it-works" class="mobile-drawer-link" data-drawer-link>How it works</a>
+        <a href="./index.html#faq" class="mobile-drawer-link" data-drawer-link>FAQ</a>
+        <a href="./contact.html" class="mobile-drawer-link" data-drawer-link>Contact</a>
+      </nav>
+
+      <div class="mobile-drawer-actions">
+        <a href="./login.html" class="btn btn-secondary btn-full">Log in</a>
+        <a href="./signup.html" class="btn btn-primary btn-full" aria-current="page">Get started</a>
+      </div>
+    </aside>
+
+    <main id="main-content" class="page-main">
+      <div class="container">
+        <section class="auth-card" aria-labelledby="signup-title">
+          <div class="auth-header">
+            <h1 id="signup-title" class="auth-title">Create your FSP account</h1>
+            <p class="auth-subtitle">Start managing quotes, time, invoices, and payments in one place.</p>
+          </div>
+
+          <div
+            class="form-banner"
+            data-form-status
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            <p data-form-status-text></p>
+          </div>
+
+          <!-- Supabase Auth integration point: connect supabase.auth.signUp() in assets/js/forms.js -->
+          <form class="form-stack" data-validate-form="signup" novalidate>
+            <div class="form-field">
+              <label for="signup-email" class="form-label">Email address</label>
+              <input
+                id="signup-email"
+                name="email"
+                type="email"
+                class="form-input"
+                autocomplete="email"
+                placeholder="you@studio.com"
+                aria-describedby="signup-email-error"
+                required
+              />
+              <p id="signup-email-error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="signup-password" class="form-label">Password</label>
+              <div class="input-wrapper">
+                <input
+                  id="signup-password"
+                  name="password"
+                  type="password"
+                  class="form-input form-input--password"
+                  autocomplete="new-password"
+                  placeholder="At least 8 characters"
+                  aria-describedby="signup-password-error"
+                  required
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-password-toggle="signup-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+                    <path d="M1 1l22 22" />
+                  </svg>
+                </button>
+              </div>
+              <p id="signup-password-error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="signup-confirm-password" class="form-label">Confirm password</label>
+              <div class="input-wrapper">
+                <input
+                  id="signup-confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  class="form-input form-input--password"
+                  autocomplete="new-password"
+                  placeholder="Re-enter your password"
+                  aria-describedby="signup-confirm-password-error"
+                  required
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-password-toggle="signup-confirm-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+                    <path d="M1 1l22 22" />
+                  </svg>
+                </button>
+              </div>
+              <p id="signup-confirm-password-error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Get started</button>
+          </form>
+
+          <p class="auth-footer">
+            Already have an account? <a href="./login.html">Log in</a>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="./index.html" class="brand" aria-label="FSP home">
+              <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect width="28" height="28" rx="7" fill="#4F46E5" />
+                <path d="M8 9.5H20M8 14H17M8 18.5H13.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="19.5" cy="18.5" r="2" fill="#A5B4FC" />
+              </svg>
+              <span>FSP</span>
+            </a>
+            <p class="footer-tagline">Quotes, time, invoices and payments. All in one place.</p>
+          </div>
+
+          <div>
+            <h2 class="footer-col-title">Product</h2>
+            <ul class="footer-links">
+              <li><a href="./index.html#features" class="footer-link">Features</a></li>
+              <li><a href="./index.html#how-it-works" class="footer-link">How it works</a></li>
+              <li><a href="./index.html#faq" class="footer-link">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="footer-col-title">Account</h2>
+            <ul class="footer-links">
+              <li><a href="./signup.html" class="footer-link">Get started</a></li>
+              <li><a href="./login.html" class="footer-link">Log in</a></li>
+              <li><a href="./contact.html" class="footer-link">Contact</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="footer-col-title">Resources</h2>
+            <ul class="footer-links">
+              <li><a href="#" class="footer-link">Documentation</a></li>
+              <li><a href="#" class="footer-link">Privacy policy</a></li>
+              <li><a href="#" class="footer-link">Terms of service</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>&copy; 2026 FSP. All rights reserved.</p>
+          <div class="footer-legal">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./assets/js/main.js"></script>
+  </body>
+</html>

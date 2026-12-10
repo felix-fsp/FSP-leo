@@ -1,0 +1,6 @@
+{
+  "name": "FSP",
+  "description": "Quotes, time, invoices and payments. All in one place.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
