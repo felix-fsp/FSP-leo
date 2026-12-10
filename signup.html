@@ -30,11 +30,10 @@
         document.documentElement.classList.add('js-enabled');
         try {
           var saved = localStorage.getItem('fsp-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light';
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>
@@ -54,8 +53,11 @@
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html#home" class="nav-link">Home</a>
+          <a href="./index.html#about" class="nav-link">About</a>
+          <a href="./index.html#services" class="nav-link">Services</a>
           <a href="./index.html#features" class="nav-link">Features</a>
-          <a href="./index.html#how-it-works" class="nav-link">How it works</a>
+          <a href="./index.html#how-it-works" class="nav-link">How it Works</a>
           <a href="./index.html#faq" class="nav-link">FAQ</a>
           <a href="./contact.html" class="nav-link">Contact</a>
         </nav>
@@ -65,8 +67,8 @@
             type="button"
             class="theme-toggle"
             data-theme-toggle
-            aria-label="Switch to dark mode"
-            aria-pressed="false"
+            aria-label="Switch to light mode"
+            aria-pressed="true"
           >
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
@@ -78,8 +80,8 @@
           </button>
 
           <div class="nav-desktop-auth">
-            <a href="./login.html" class="btn btn-ghost btn-sm">Log in</a>
-            <a href="./signup.html" class="btn btn-primary btn-sm" aria-current="page">Get started</a>
+            <a href="./login.html" class="btn btn-ghost btn-sm">Login</a>
+            <a href="./signup.html" class="btn btn-primary btn-sm" aria-current="page">Get Started</a>
           </div>
 
           <button
@@ -129,15 +131,18 @@
       </div>
 
       <nav class="mobile-drawer-nav" aria-label="Mobile links">
+        <a href="./index.html#home" class="mobile-drawer-link" data-drawer-link>Home</a>
+        <a href="./index.html#about" class="mobile-drawer-link" data-drawer-link>About</a>
+        <a href="./index.html#services" class="mobile-drawer-link" data-drawer-link>Services</a>
         <a href="./index.html#features" class="mobile-drawer-link" data-drawer-link>Features</a>
-        <a href="./index.html#how-it-works" class="mobile-drawer-link" data-drawer-link>How it works</a>
+        <a href="./index.html#how-it-works" class="mobile-drawer-link" data-drawer-link>How it Works</a>
         <a href="./index.html#faq" class="mobile-drawer-link" data-drawer-link>FAQ</a>
         <a href="./contact.html" class="mobile-drawer-link" data-drawer-link>Contact</a>
       </nav>
 
       <div class="mobile-drawer-actions">
-        <a href="./login.html" class="btn btn-secondary btn-full">Log in</a>
-        <a href="./signup.html" class="btn btn-primary btn-full" aria-current="page">Get started</a>
+        <a href="./login.html" class="btn btn-secondary btn-full">Login</a>
+        <a href="./signup.html" class="btn btn-primary btn-full" aria-current="page">Get Started</a>
       </div>
     </aside>
 
@@ -274,8 +279,11 @@
           <div>
             <h2 class="footer-col-title">Product</h2>
             <ul class="footer-links">
+              <li><a href="./index.html#home" class="footer-link">Home</a></li>
+              <li><a href="./index.html#about" class="footer-link">About</a></li>
+              <li><a href="./index.html#services" class="footer-link">Services</a></li>
               <li><a href="./index.html#features" class="footer-link">Features</a></li>
-              <li><a href="./index.html#how-it-works" class="footer-link">How it works</a></li>
+              <li><a href="./index.html#how-it-works" class="footer-link">How it Works</a></li>
               <li><a href="./index.html#faq" class="footer-link">FAQ</a></li>
             </ul>
           </div>

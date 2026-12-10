@@ -68,12 +68,15 @@
 
 .btn-primary {
   background-color: var(--color-accent);
+  background-image: var(--gradient-accent);
   color: var(--color-text-inverse);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-xs), 0 4px 14px -4px var(--color-accent-glow);
 }
 
 .btn-primary:hover {
   background-color: var(--color-accent-hover);
+  filter: brightness(1.07);
+  box-shadow: var(--shadow-sm), 0 8px 20px -4px var(--color-accent-glow);
 }
 
 .btn-primary:active {
@@ -116,14 +119,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-4);
   height: 100%;
 }
 
 .nav-links {
   display: none;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 .nav-link {
@@ -176,7 +179,7 @@
   gap: var(--space-2);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .nav-links {
     display: flex;
   }
@@ -187,6 +190,16 @@
 
   .menu-toggle {
     display: none !important;
+  }
+}
+
+@media (min-width: 1180px) {
+  .navbar {
+    gap: var(--space-6);
+  }
+
+  .nav-links {
+    gap: var(--space-6);
   }
 }
 

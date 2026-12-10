@@ -197,12 +197,28 @@ ol {
   color: var(--color-text-secondary);
 }
 
-/* Scroll-triggered Reveal Animation (compositor-only) */
+/* Scroll-triggered Reveal & Entrance Animations (compositor-only) */
+@keyframes fspFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html.js-enabled .hero-animate {
+  opacity: 0;
+  animation: fspFadeSlideUp 600ms var(--ease-out) var(--animate-delay, 0ms) forwards;
+}
+
 html.js-enabled .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity var(--duration-slow) var(--ease-out),
-    transform var(--duration-slow) var(--ease-out);
+  transform: translateY(18px);
+  transition: opacity var(--duration-slow) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--duration-slow) var(--ease-out) var(--reveal-delay, 0ms);
 }
 
 html.js-enabled .reveal.is-visible {
@@ -229,8 +245,10 @@ section[id] {
     transition-duration: 0.01ms !important;
   }
 
+  html.js-enabled .hero-animate,
   html.js-enabled .reveal {
     opacity: 1;
     transform: none;
+    animation: none;
   }
 }

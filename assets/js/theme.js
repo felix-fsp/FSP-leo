@@ -19,7 +19,7 @@ function getInitialTheme() {
     // Ignore storage errors in restricted browsing contexts.
   }
 
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark';
 }
 
 /**
