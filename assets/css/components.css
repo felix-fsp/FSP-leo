@@ -559,6 +559,12 @@
   display: none;
 }
 
+.form-banner--error {
+  border-color: var(--color-danger-border);
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
 .form-banner svg {
   width: 18px;
   height: 18px;
