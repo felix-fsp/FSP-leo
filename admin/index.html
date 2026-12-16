@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>FSP Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+    <script>
+      (function () {
+        document.documentElement.classList.add('js-enabled');
+        try {
+          var saved = localStorage.getItem('fsp-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="admin-body">
+    <a class="skip-link" href="#admin-main">Skip to main content</a>
+
+    <!-- Root mount managed by /assets/js/admin/main.js (renders either login gate or app shell) -->
+    <div id="admin-root"></div>
+
+    <!-- Native Modal Dialog for Add / Edit / Preview -->
+    <dialog id="admin-modal" class="admin-dialog" aria-labelledby="admin-modal-title">
+      <div class="admin-dialog-panel">
+        <div class="admin-dialog-header">
+          <h2 id="admin-modal-title" class="admin-dialog-title"></h2>
+          <button
+            type="button"
+            class="admin-icon-btn"
+            data-modal-close
+            aria-label="Close dialog"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div id="admin-modal-body" class="admin-dialog-body"></div>
+      </div>
+    </dialog>
+
+    <!-- Native Confirmation Dialog for Delete / Destructive Actions -->
+    <dialog id="admin-confirm" class="admin-dialog admin-dialog--sm" aria-labelledby="admin-confirm-title">
+      <div class="admin-dialog-panel">
+        <div class="admin-dialog-header">
+          <h2 id="admin-confirm-title" class="admin-dialog-title"></h2>
+          <button
+            type="button"
+            class="admin-icon-btn"
+            data-confirm-cancel
+            aria-label="Close confirmation"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div class="admin-dialog-body">
+          <p id="admin-confirm-message" class="admin-confirm-message"></p>
+          <div class="admin-dialog-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-confirm-cancel>Cancel</button>
+            <button type="button" id="admin-confirm-ok" class="btn btn-danger btn-sm">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Printable Invoice Sheet (hidden on screen, rendered cleanly in @media print) -->
+    <section id="admin-print-sheet" class="admin-print-sheet" aria-hidden="true"></section>
+
+    <!-- Accessible Toast Notification Region -->
+    <div
+      id="admin-toasts"
+      class="admin-toast-region"
+      role="region"
+      aria-label="Notifications"
+      aria-live="polite"
+      aria-atomic="false"
+    ></div>
+
+    <script type="module" src="/assets/js/admin/main.js"></script>
+  </body>
+</html>
