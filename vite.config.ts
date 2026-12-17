@@ -6,6 +6,25 @@ export default defineConfig(() => {
   return {
     plugins: [
       {
+        name: 'admin-route-rewrite',
+        configureServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url === '/admin' || req.url === '/admin/') {
+              req.url = '/admin/index.html';
+            }
+            next();
+          });
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url === '/admin' || req.url === '/admin/') {
+              req.url = '/admin/index.html';
+            }
+            next();
+          });
+        },
+      },
+      {
         name: 'copy-static-svg-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
@@ -29,6 +48,7 @@ export default defineConfig(() => {
           signup: path.resolve(__dirname, 'signup.html'),
           contact: path.resolve(__dirname, 'contact.html'),
           notFound: path.resolve(__dirname, '404.html'),
+          admin: path.resolve(__dirname, 'admin/index.html'),
         },
       },
     },

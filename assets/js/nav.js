@@ -107,7 +107,7 @@ function initMobileDrawer() {
     }
   });
 
-  const desktopQuery = window.matchMedia('(min-width: 900px)');
+  const desktopQuery = window.matchMedia('(min-width: 1024px)');
   desktopQuery.addEventListener('change', (event) => {
     if (event.matches && isOpen) {
       closeDrawer({ restoreFocus: false });
@@ -121,12 +121,10 @@ function initScrollSpy() {
     return;
   }
 
-  const sections = navLinks
-    .map((link) => {
-      const id = link.getAttribute('data-nav-section');
-      return id ? document.getElementById(id) : null;
-    })
-    .filter(Boolean);
+  const sectionIds = Array.from(
+    new Set(navLinks.map((link) => link.getAttribute('data-nav-section')).filter(Boolean))
+  );
+  const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
   if (sections.length === 0) {
     return;
@@ -141,6 +139,11 @@ function initScrollSpy() {
 
   const observer = new IntersectionObserver(
     (entries) => {
+      if (window.scrollY < 80 && sectionIds.includes('home')) {
+        setActive('home');
+        return;
+      }
+
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -150,8 +153,8 @@ function initScrollSpy() {
       }
     },
     {
-      rootMargin: '-25% 0px -55% 0px',
-      threshold: [0.1, 0.35, 0.6],
+      rootMargin: '-22% 0px -55% 0px',
+      threshold: [0.08, 0.25, 0.5],
     }
   );
 
