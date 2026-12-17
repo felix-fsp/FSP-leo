@@ -28,7 +28,7 @@ const viewState = {
 
 function openGenerateFromQuoteModal(onGenerated) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const customerMap = Object.fromEntries(state.customers.map((c) => [c.id, c]));
   const projectMap = Object.fromEntries(state.projects.map((p) => [p.id, p]));
 
@@ -70,7 +70,7 @@ function openGenerateFromQuoteModal(onGenerated) {
                 const cust = customerMap[q.customerId];
                 const proj = projectMap[q.projectId];
                 const t = computeDocumentTotals(q.items, q.taxRate, q.discount);
-                return `<option value="${escapeHtml(q.id)}">${escapeHtml(q.number)} — ${escapeHtml(cust ? cust.company : '')} (${escapeHtml(proj ? proj.name : '')}) · ${escapeHtml(formatCurrency(t.grandTotal, currency))}</option>`;
+                return `<option value="${escapeHtml(q.id)}">${escapeHtml(q.number)} — ${escapeHtml(cust ? cust.company || cust.name : '')} (${escapeHtml(proj ? proj.name : '')}) · ${escapeHtml(formatCurrency(t.grandTotal, currency))}</option>`;
               })
               .join('')}
           </select>
@@ -101,7 +101,7 @@ function openGenerateFromQuoteModal(onGenerated) {
 
 function openEditDraftInvoiceModal(inv, onSaved) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
 
   const rowHtml = (item) => `
     <div class="admin-line-row" data-line-row>
@@ -119,12 +119,12 @@ function openEditDraftInvoiceModal(inv, onSaved) {
     bodyHtml: `
       <form id="inv-edit-form" class="admin-form-grid admin-form-grid--2" novalidate>
         <div class="admin-field">
-          <label class="admin-label" for="inv-issue">Invoice Date *</label>
-          <input id="inv-issue" name="issueDate" type="date" class="admin-input admin-input-full" required value="${escapeHtml(inv.issueDate)}" />
+          <label class="admin-label" for="inv-issue">Invoice Date</label>
+          <input id="inv-issue" name="issueDate" type="date" class="admin-input admin-input-full" value="${escapeHtml(inv.issueDate)}" />
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="inv-due">Due Date *</label>
-          <input id="inv-due" name="dueDate" type="date" class="admin-input admin-input-full" required value="${escapeHtml(inv.dueDate)}" />
+          <label class="admin-label" for="inv-due">Due Date</label>
+          <input id="inv-due" name="dueDate" type="date" class="admin-input admin-input-full" value="${escapeHtml(inv.dueDate)}" />
         </div>
 
         <div class="admin-field admin-field--full">
@@ -248,14 +248,14 @@ function openEditDraftInvoiceModal(inv, onSaved) {
 
 function openInvoiceDetailModal(inv) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const biz = state.settings.business;
   const cust = state.customers.find((c) => c.id === inv.customerId);
   const proj = state.projects.find((p) => p.id === inv.projectId);
 
   openModal({
     title: `Invoice ${inv.number}`,
-    subtitle: `${cust ? cust.company : ''} · ${proj ? proj.name : ''}`,
+    subtitle: `${cust ? cust.company || cust.name : ''} · ${proj ? proj.name : ''}`,
     size: 'lg',
     bodyHtml: `
       <div class="admin-print-sheet" id="invoice-print-sheet">
@@ -360,7 +360,7 @@ function openInvoiceDetailModal(inv) {
 
 export function renderInvoicesView(root) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const customerMap = Object.fromEntries(state.customers.map((c) => [c.id, c]));
   const projectMap = Object.fromEntries(state.projects.map((p) => [p.id, p]));
 
@@ -451,7 +451,7 @@ export function renderInvoicesView(root) {
                             <span class="admin-cell-sub">Ref: ${escapeHtml(inv.quotationNumber || '—')}</span>
                           </td>
                           <td>
-                            <span class="admin-cell-primary">${escapeHtml(cust ? cust.company : '—')}</span>
+                            <span class="admin-cell-primary">${escapeHtml(cust ? cust.company || cust.name : '—')}</span>
                             <span class="admin-cell-sub">${escapeHtml(proj ? proj.name : '—')}</span>
                           </td>
                           <td class="tabular-nums">
@@ -567,7 +567,7 @@ export function renderInvoicesView(root) {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-inv-remind');
       store.sendInvoiceReminder(id);
-      showToast('Payment reminder sent (demo action).', 'info');
+      showToast('Payment reminder logged.', 'info');
     });
   });
 

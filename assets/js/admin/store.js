@@ -38,7 +38,7 @@ function buildDefaultSettings() {
       address: '',
     },
     financial: {
-      currency: 'USD',
+      currency: 'INR',
       taxRate: 10,
       invoicePrefix: 'INV',
       quotationPrefix: 'QUO',
@@ -133,11 +133,11 @@ const toDbProject = (p) => ({
   customer_id: p.customerId,
   name: p.name,
   description: p.description || '',
-  start_date: p.startDate,
-  deadline: p.deadline,
+  start_date: p.startDate || null,
+  deadline: p.deadline || null,
   hourly_rate: Number(p.hourlyRate || 0),
   budget: Number(p.budget || 0),
-  status: p.status,
+  status: p.status || 'Active',
 });
 
 const fromDbProject = (r) => ({
@@ -145,20 +145,20 @@ const fromDbProject = (r) => ({
   customerId: r.customer_id,
   name: r.name,
   description: r.description || '',
-  startDate: r.start_date,
-  deadline: r.deadline,
+  startDate: r.start_date || '',
+  deadline: r.deadline || '',
   hourlyRate: Number(r.hourly_rate || 0),
   budget: Number(r.budget || 0),
-  status: r.status,
+  status: r.status || 'Active',
 });
 
 const toDbTime = (t) => ({
   id: t.id,
   project_id: t.projectId,
   customer_id: t.customerId,
-  entry_date: t.date,
+  entry_date: t.date || new Date().toISOString().slice(0, 10),
   hours: Number(t.hours),
-  description: t.description,
+  description: t.description || '',
   billable: Boolean(t.billable),
 });
 
@@ -166,9 +166,9 @@ const fromDbTime = (r) => ({
   id: r.id,
   projectId: r.project_id,
   customerId: r.customer_id,
-  date: r.entry_date,
+  date: r.entry_date || '',
   hours: Number(r.hours),
-  description: r.description,
+  description: r.description || '',
   billable: Boolean(r.billable),
 });
 
@@ -177,8 +177,8 @@ const toDbQuotation = (q) => ({
   number: q.number,
   customer_id: q.customerId,
   project_id: q.projectId,
-  issue_date: q.issueDate,
-  valid_until: q.validUntil,
+  issue_date: q.issueDate || new Date().toISOString().slice(0, 10),
+  valid_until: q.validUntil || null,
   items: q.items || [],
   tax_rate: Number(q.taxRate || 0),
   discount: Number(q.discount || 0),
@@ -192,8 +192,8 @@ const fromDbQuotation = (r) => ({
   number: r.number,
   customerId: r.customer_id,
   projectId: r.project_id,
-  issueDate: r.issue_date,
-  validUntil: r.valid_until,
+  issueDate: r.issue_date || '',
+  validUntil: r.valid_until || '',
   items: Array.isArray(r.items) ? r.items : [],
   taxRate: Number(r.tax_rate || 0),
   discount: Number(r.discount || 0),
@@ -209,8 +209,8 @@ const toDbInvoice = (i) => ({
   project_id: i.projectId,
   quotation_id: i.quotationId || null,
   quotation_number: i.quotationNumber || '',
-  issue_date: i.issueDate,
-  due_date: i.dueDate,
+  issue_date: i.issueDate || new Date().toISOString().slice(0, 10),
+  due_date: i.dueDate || null,
   items: i.items || [],
   tax_rate: Number(i.taxRate || 0),
   discount: Number(i.discount || 0),
@@ -225,8 +225,8 @@ const fromDbInvoice = (r) => ({
   projectId: r.project_id,
   quotationId: r.quotation_id || null,
   quotationNumber: r.quotation_number || '',
-  issueDate: r.issue_date,
-  dueDate: r.due_date,
+  issueDate: r.issue_date || '',
+  dueDate: r.due_date || '',
   items: Array.isArray(r.items) ? r.items : [],
   taxRate: Number(r.tax_rate || 0),
   discount: Number(r.discount || 0),
@@ -314,12 +314,31 @@ function saveLocalState(state) {
   return memoryState;
 }
 
+let syncChain = Promise.resolve();
+let syncErrorHandler = null;
+
+async function execSupabase(queryPromise) {
+  const res = await queryPromise;
+  if (res && res.error) {
+    throw new Error(res.error.message || 'Supabase sync error');
+  }
+  return res;
+}
+
 function syncBackground(fn) {
   if (!isSupabaseConfigured || !supabase) return;
-  Promise.resolve()
-    .then(fn)
+  syncChain = syncChain
+    .then(async () => {
+      const res = await fn();
+      if (res && res.error) {
+        throw new Error(res.error.message || 'Supabase sync error');
+      }
+    })
     .catch((err) => {
       console.error('[FSP Supabase Sync Error]', err);
+      if (typeof syncErrorHandler === 'function') {
+        syncErrorHandler(err.message || 'Unable to sync change to Supabase');
+      }
     });
 }
 
@@ -358,12 +377,18 @@ function nextSequentialNumber(existingNumbers, prefix, baseStart = 1001) {
 export const store = {
   connectionStatus: isSupabaseConfigured ? 'connecting' : 'local',
 
+  setSyncErrorHandler(handler) {
+    syncErrorHandler = handler;
+  },
+
   async init() {
     loadLocalState();
     if (!isSupabaseConfigured || !supabase) {
       this.connectionStatus = 'local';
       return memoryState;
     }
+
+    await syncChain;
 
     try {
       const [
@@ -454,15 +479,20 @@ export const store = {
     const state = loadLocalState();
     const customer = {
       id: uid('cust'),
-      name: data.name.trim(),
-      email: data.email.trim(),
-      company: data.company.trim(),
-      phone: data.phone.trim(),
-      address: data.address.trim(),
+      name: (data.name || '').trim(),
+      email: (data.email || '').trim(),
+      company: (data.company || '').trim(),
+      phone: (data.phone || '').trim(),
+      address: (data.address || '').trim(),
       createdAt: data.createdAt || new Date().toISOString().slice(0, 10),
     };
     state.customers.unshift(customer);
-    addActivity(state, 'customer', 'Customer added', `${customer.name} (${customer.company})`);
+    addActivity(
+      state,
+      'customer',
+      'Customer added',
+      customer.company ? `${customer.name} (${customer.company})` : customer.name
+    );
     saveLocalState(state);
     syncBackground(() => supabase.from('customers').insert(toDbCustomer(customer)));
     notify();
@@ -475,11 +505,11 @@ export const store = {
     if (idx === -1) throw new Error('Customer not found.');
     state.customers[idx] = {
       ...state.customers[idx],
-      name: data.name.trim(),
-      email: data.email.trim(),
-      company: data.company.trim(),
-      phone: data.phone.trim(),
-      address: data.address.trim(),
+      name: (data.name || '').trim(),
+      email: (data.email || '').trim(),
+      company: (data.company || '').trim(),
+      phone: (data.phone || '').trim(),
+      address: (data.address || '').trim(),
     };
     const updated = state.customers[idx];
     addActivity(state, 'customer', 'Customer updated', `${updated.name}`);
@@ -512,17 +542,22 @@ export const store = {
     const project = {
       id: uid('proj'),
       customerId: data.customerId,
-      name: data.name.trim(),
-      description: data.description.trim(),
-      startDate: data.startDate,
-      deadline: data.deadline,
+      name: (data.name || '').trim(),
+      description: (data.description || '').trim(),
+      startDate: data.startDate || '',
+      deadline: data.deadline || '',
       hourlyRate: Number(data.hourlyRate || 0),
       budget: Number(data.budget || 0),
       status: data.status || 'Active',
     };
     state.projects.unshift(project);
     const cust = state.customers.find((c) => c.id === project.customerId);
-    addActivity(state, 'project', 'Project created', `${project.name} — ${cust ? cust.company : ''}`);
+    addActivity(
+      state,
+      'project',
+      'Project created',
+      `${project.name} — ${cust ? cust.company || cust.name : ''}`
+    );
     saveLocalState(state);
     syncBackground(() => supabase.from('projects').insert(toDbProject(project)));
     notify();
@@ -536,13 +571,13 @@ export const store = {
     state.projects[idx] = {
       ...state.projects[idx],
       customerId: data.customerId,
-      name: data.name.trim(),
-      description: data.description.trim(),
-      startDate: data.startDate,
-      deadline: data.deadline,
+      name: (data.name || '').trim(),
+      description: (data.description || '').trim(),
+      startDate: data.startDate || '',
+      deadline: data.deadline || '',
       hourlyRate: Number(data.hourlyRate || 0),
       budget: Number(data.budget || 0),
-      status: data.status,
+      status: data.status || 'Active',
     };
     const updated = state.projects[idx];
     addActivity(state, 'project', 'Project updated', `${updated.name} (${updated.status})`);
@@ -579,13 +614,18 @@ export const store = {
       id: uid('time'),
       projectId: project.id,
       customerId: project.customerId,
-      date: data.date,
+      date: data.date || new Date().toISOString().slice(0, 10),
       hours: round2(Number(data.hours)),
-      description: data.description.trim(),
+      description: (data.description || '').trim(),
       billable: Boolean(data.billable),
     };
     state.timeEntries.unshift(entry);
-    addActivity(state, 'time', `${entry.hours} hrs logged`, `${project.name} — ${entry.description}`);
+    addActivity(
+      state,
+      'time',
+      `${entry.hours} hrs logged`,
+      entry.description ? `${project.name} — ${entry.description}` : project.name
+    );
     saveLocalState(state);
     syncBackground(() => supabase.from('time_entries').insert(toDbTime(entry)));
     notify();
@@ -602,9 +642,9 @@ export const store = {
       ...state.timeEntries[idx],
       projectId: project.id,
       customerId: project.customerId,
-      date: data.date,
+      date: data.date || new Date().toISOString().slice(0, 10),
       hours: round2(Number(data.hours)),
-      description: data.description.trim(),
+      description: (data.description || '').trim(),
       billable: Boolean(data.billable),
     };
     const updated = state.timeEntries[idx];
@@ -639,8 +679,8 @@ export const store = {
       number,
       customerId: data.customerId || (project ? project.customerId : ''),
       projectId: data.projectId,
-      issueDate: data.issueDate,
-      validUntil: data.validUntil,
+      issueDate: data.issueDate || new Date().toISOString().slice(0, 10),
+      validUntil: data.validUntil || '',
       items: data.items,
       taxRate: Number(data.taxRate || 0),
       discount: Number(data.discount || 0),
@@ -749,8 +789,10 @@ export const store = {
     addActivity(state, 'invoice', `Invoice ${number} generated`, `Converted from ${q.number}`);
     const saved = saveLocalState(state);
     syncBackground(async () => {
-      await supabase.from('invoices').insert(toDbInvoice(invoice));
-      await supabase.from('quotations').update({ converted_invoice_id: invoice.id }).eq('id', q.id);
+      await execSupabase(supabase.from('invoices').insert(toDbInvoice(invoice)));
+      await execSupabase(
+        supabase.from('quotations').update({ converted_invoice_id: invoice.id }).eq('id', q.id)
+      );
     });
     notify();
     return saved.invoices.find((i) => i.id === invoice.id);
@@ -858,9 +900,11 @@ export const store = {
     const saved = saveLocalState(state);
     const updatedInv = saved.invoices.find((i) => i.id === inv.id);
     syncBackground(async () => {
-      await supabase.from('payments').insert(toDbPayment(payment));
+      await execSupabase(supabase.from('payments').insert(toDbPayment(payment)));
       if (updatedInv) {
-        await supabase.from('invoices').update({ status: updatedInv.status }).eq('id', inv.id);
+        await execSupabase(
+          supabase.from('invoices').update({ status: updatedInv.status }).eq('id', inv.id)
+        );
       }
     });
     notify();
@@ -916,15 +960,15 @@ export const store = {
     const fresh = reconcileState(buildEmptyState());
     saveLocalState(fresh);
     syncBackground(async () => {
-      await supabase.from('activities').delete().neq('id', '');
-      await supabase.from('payments').delete().neq('id', '');
-      await supabase.from('invoices').delete().neq('id', '');
-      await supabase.from('quotations').delete().neq('id', '');
-      await supabase.from('time_entries').delete().neq('id', '');
-      await supabase.from('projects').delete().neq('id', '');
-      await supabase.from('customers').delete().neq('id', '');
-      await supabase.from('freelancer_users').delete().neq('id', '');
-      await supabase.from('workspace_settings').delete().neq('id', '');
+      await execSupabase(supabase.from('activities').delete().neq('id', ''));
+      await execSupabase(supabase.from('payments').delete().neq('id', ''));
+      await execSupabase(supabase.from('invoices').delete().neq('id', ''));
+      await execSupabase(supabase.from('quotations').delete().neq('id', ''));
+      await execSupabase(supabase.from('time_entries').delete().neq('id', ''));
+      await execSupabase(supabase.from('projects').delete().neq('id', ''));
+      await execSupabase(supabase.from('customers').delete().neq('id', ''));
+      await execSupabase(supabase.from('freelancer_users').delete().neq('id', ''));
+      await execSupabase(supabase.from('workspace_settings').delete().neq('id', ''));
     });
     notify();
     return fresh;

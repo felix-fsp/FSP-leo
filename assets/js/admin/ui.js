@@ -16,10 +16,11 @@ export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ENTITY_MAP[ch]);
 }
 
-export function formatCurrency(amount, currency = 'USD') {
+export function formatCurrency(amount, currency = 'INR') {
   const num = Number(amount || 0);
   try {
-    return new Intl.NumberFormat('en-US', {
+    const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
       minimumFractionDigits: 2,

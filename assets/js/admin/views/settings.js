@@ -87,7 +87,7 @@ export function renderSettingsView(root) {
             <div class="admin-field">
               <label class="admin-label" for="set-currency">Default Currency</label>
               <select id="set-currency" name="currency" class="admin-select admin-select-full">
-                ${['USD', 'EUR', 'GBP', 'INR', 'CAD', 'AUD']
+                ${['INR', 'USD', 'EUR', 'GBP', 'CAD', 'AUD']
                   .map((c) => `<option value="${c}" ${financial.currency === c ? 'selected' : ''}>${c}</option>`)
                   .join('')}
               </select>
@@ -203,7 +203,7 @@ export function renderSettingsView(root) {
     const quotationPrefix = String(fd.get('quotationPrefix') || 'QUO').trim().toUpperCase();
     store.updateSettings({
       financial: {
-        currency: String(fd.get('currency') || 'USD'),
+        currency: String(fd.get('currency') || 'INR'),
         taxRate: Math.max(0, Number(fd.get('taxRate') || 0)),
         invoicePrefix: invoicePrefix || 'INV',
         quotationPrefix: quotationPrefix || 'QUO',

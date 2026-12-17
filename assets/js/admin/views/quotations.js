@@ -41,7 +41,7 @@ function renderLineItemRow(item = { description: '', quantity: 1, unitPrice: 0 }
 function openQuotationFormModal(existing = null, onSaved) {
   const state = store.getState();
   const isEdit = Boolean(existing);
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
 
   if (state.customers.length === 0 || state.projects.length === 0) {
     showToast('Create at least one customer and project before creating a quotation.', 'error');
@@ -49,13 +49,12 @@ function openQuotationFormModal(existing = null, onSaved) {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const validDefault = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString().slice(0, 10);
   const defaultTax = state.settings.financial.taxRate ?? 10;
 
   const selectedCustomerId = existing?.customerId || state.projects[0].customerId;
   const items = existing?.items?.length
     ? existing.items
-    : [{ description: 'Design & Development Milestone', quantity: 1, unitPrice: 1500 }];
+    : [{ description: '', quantity: 1, unitPrice: 0 }];
 
   openModal({
     title: isEdit ? `Edit Quotation ${existing.number}` : 'Create Quotation',
@@ -71,7 +70,7 @@ function openQuotationFormModal(existing = null, onSaved) {
             ${state.customers
               .map(
                 (c) =>
-                  `<option value="${escapeHtml(c.id)}" ${selectedCustomerId === c.id ? 'selected' : ''}>${escapeHtml(c.company)} (${escapeHtml(c.name)})</option>`
+                  `<option value="${escapeHtml(c.id)}" ${selectedCustomerId === c.id ? 'selected' : ''}>${escapeHtml(c.company || c.name)}${c.company ? ` (${escapeHtml(c.name)})` : ''}</option>`
               )
               .join('')}
           </select>
@@ -88,12 +87,12 @@ function openQuotationFormModal(existing = null, onSaved) {
           </select>
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="quo-issue">Issue Date *</label>
-          <input id="quo-issue" name="issueDate" type="date" class="admin-input admin-input-full" required value="${escapeHtml(existing?.issueDate || today)}" />
+          <label class="admin-label" for="quo-issue">Issue Date</label>
+          <input id="quo-issue" name="issueDate" type="date" class="admin-input admin-input-full" value="${escapeHtml(existing?.issueDate || today)}" />
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="quo-valid">Valid Until *</label>
-          <input id="quo-valid" name="validUntil" type="date" class="admin-input admin-input-full" required value="${escapeHtml(existing?.validUntil || validDefault)}" />
+          <label class="admin-label" for="quo-valid">Valid Until</label>
+          <input id="quo-valid" name="validUntil" type="date" class="admin-input admin-input-full" value="${escapeHtml(existing?.validUntil || '')}" />
         </div>
 
         <div class="admin-field admin-field--full">
@@ -241,7 +240,7 @@ function openQuotationFormModal(existing = null, onSaved) {
 
 function openQuotationDetailModal(q) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const cust = state.customers.find((c) => c.id === q.customerId);
   const proj = state.projects.find((p) => p.id === q.projectId);
   const totals = computeDocumentTotals(q.items, q.taxRate, q.discount);
@@ -251,7 +250,7 @@ function openQuotationDetailModal(q) {
 
   openModal({
     title: `Quotation ${q.number}`,
-    subtitle: `${cust ? cust.company : 'Customer'} · ${proj ? proj.name : 'Project'}`,
+    subtitle: `${cust ? cust.company || cust.name : 'Customer'} · ${proj ? proj.name : 'Project'}`,
     size: 'lg',
     bodyHtml: `
       <div class="admin-detail-grid" style="margin-bottom:1.25rem;">
@@ -306,7 +305,7 @@ function openQuotationDetailModal(q) {
 
 export function renderQuotationsView(root) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const customerMap = Object.fromEntries(state.customers.map((c) => [c.id, c]));
   const projectMap = Object.fromEntries(state.projects.map((p) => [p.id, p]));
   const invoiceMap = Object.fromEntries(state.invoices.map((i) => [i.id, i]));
@@ -405,7 +404,7 @@ export function renderQuotationsView(root) {
                             <span class="admin-cell-sub">${q.items.length} item(s)</span>
                           </td>
                           <td>
-                            <span class="admin-cell-primary">${escapeHtml(cust ? cust.company : '—')}</span>
+                            <span class="admin-cell-primary">${escapeHtml(cust ? cust.company || cust.name : '—')}</span>
                             <span class="admin-cell-sub">${escapeHtml(proj ? proj.name : '—')}</span>
                           </td>
                           <td class="tabular-nums">

@@ -28,7 +28,7 @@ const viewState = {
 
 function openRecordPaymentModal(preselectedInvoiceId = '', onSaved) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const customerMap = Object.fromEntries(state.customers.map((c) => [c.id, c]));
   const unpaidInvoices = state.invoices.filter((i) => i.outstandingBalance > 0.009);
 
@@ -52,7 +52,7 @@ function openRecordPaymentModal(preselectedInvoiceId = '', onSaved) {
             ${unpaidInvoices
               .map((inv) => {
                 const cust = customerMap[inv.customerId];
-                return `<option value="${escapeHtml(inv.id)}" ${inv.id === initialInv.id ? 'selected' : ''}>${escapeHtml(inv.number)} — ${escapeHtml(cust ? cust.company : '')} (Bal: ${escapeHtml(formatCurrency(inv.outstandingBalance, currency))})</option>`;
+                return `<option value="${escapeHtml(inv.id)}" ${inv.id === initialInv.id ? 'selected' : ''}>${escapeHtml(inv.number)} — ${escapeHtml(cust ? cust.company || cust.name : '')} (Bal: ${escapeHtml(formatCurrency(inv.outstandingBalance, currency))})</option>`;
               })
               .join('')}
           </select>
@@ -68,25 +68,25 @@ function openRecordPaymentModal(preselectedInvoiceId = '', onSaved) {
         </div>
 
         <div class="admin-field">
-          <label class="admin-label" for="pay-date">Payment Date *</label>
-          <input id="pay-date" name="date" type="date" class="admin-input admin-input-full" required value="${today}" />
+          <label class="admin-label" for="pay-date">Payment Date</label>
+          <input id="pay-date" name="date" type="date" class="admin-input admin-input-full" value="${today}" />
         </div>
 
         <div class="admin-field">
-          <label class="admin-label" for="pay-method">Payment Method *</label>
+          <label class="admin-label" for="pay-method">Payment Method</label>
           <select id="pay-method" name="method" class="admin-select admin-select-full">
             <option value="Bank Transfer">Bank Transfer</option>
+            <option value="UPI">UPI</option>
             <option value="Stripe">Stripe</option>
             <option value="Credit Card">Credit Card</option>
             <option value="Wire Transfer">Wire Transfer</option>
             <option value="PayPal">PayPal</option>
-            <option value="UPI">UPI</option>
           </select>
         </div>
 
         <div class="admin-field">
-          <label class="admin-label" for="pay-ref">Transaction Reference *</label>
-          <input id="pay-ref" name="reference" type="text" class="admin-input admin-input-full" required placeholder="e.g. TXN-902184" value="TXN-${Date.now().toString().slice(-6)}" />
+          <label class="admin-label" for="pay-ref">Transaction Reference</label>
+          <input id="pay-ref" name="reference" type="text" class="admin-input admin-input-full" placeholder="Optional (auto-generated if blank)" value="" />
         </div>
 
         <div class="admin-field admin-field--full">
@@ -168,7 +168,7 @@ function openRecordPaymentModal(preselectedInvoiceId = '', onSaved) {
 
 export function renderPaymentsView(root) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const invoiceMap = Object.fromEntries(state.invoices.map((i) => [i.id, i]));
   const customerMap = Object.fromEntries(state.customers.map((c) => [c.id, c]));
 
@@ -241,7 +241,7 @@ export function renderPaymentsView(root) {
                       return `
                         <tr>
                           <td class="admin-cell-primary tabular-nums">${escapeHtml(inv.number)}</td>
-                          <td>${escapeHtml(cust ? cust.company : '—')}</td>
+                          <td>${escapeHtml(cust ? cust.company || cust.name : '—')}</td>
                           <td class="tabular-nums">${formatDate(inv.dueDate)}</td>
                           <td>${statusBadge(inv.status)}</td>
                           <td class="col-right tabular-nums"><strong>${escapeHtml(formatCurrency(inv.outstandingBalance, currency))}</strong></td>
@@ -306,7 +306,7 @@ export function renderPaymentsView(root) {
                         <tr>
                           <td class="tabular-nums">${formatDate(p.date)}</td>
                           <td class="admin-cell-primary tabular-nums">${escapeHtml(inv ? inv.number : '—')}</td>
-                          <td>${escapeHtml(cust ? cust.company : '—')}</td>
+                          <td>${escapeHtml(cust ? cust.company || cust.name : '—')}</td>
                           <td><span class="admin-badge admin-badge--neutral">${escapeHtml(p.method)}</span></td>
                           <td class="tabular-nums">${escapeHtml(p.reference)}</td>
                           <td class="col-right tabular-nums"><strong>${escapeHtml(formatCurrency(p.amount, currency))}</strong></td>

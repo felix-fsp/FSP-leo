@@ -4,18 +4,31 @@
 
 import { escapeHtml, formatCurrency } from './ui.js';
 
-export function renderMonthlyRevenueBarChart(series, currency = 'USD') {
+function getCurrencySymbol(currency = 'INR') {
+  try {
+    const parts = new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {
+      style: 'currency',
+      currency,
+    }).formatToParts(0);
+    return parts.find((p) => p.type === 'currency')?.value || currency;
+  } catch {
+    return currency;
+  }
+}
+
+export function renderMonthlyRevenueBarChart(series, currency = 'INR') {
   const maxAmount = Math.max(1, ...series.map((s) => Number(s.amount || 0)));
+  const symbol = getCurrencySymbol(currency);
 
   const columnsHtml = series
     .map((item) => {
       const pct = item.amount > 0 ? Math.max(8, Math.round((item.amount / maxAmount) * 100)) : 4;
       const shortVal =
         item.amount >= 1000
-          ? `$${(item.amount / 1000).toFixed(1)}k`
+          ? `${symbol}${(item.amount / 1000).toFixed(1)}k`
           : item.amount > 0
-            ? `$${Math.round(item.amount)}`
-            : '$0';
+            ? `${symbol}${Math.round(item.amount)}`
+            : `${symbol}0`;
       return `
         <div class="admin-bar-col" title="${escapeHtml(item.label)}: ${escapeHtml(formatCurrency(item.amount, currency))}">
           <span class="admin-bar-value tabular-nums">${escapeHtml(shortVal)}</span>

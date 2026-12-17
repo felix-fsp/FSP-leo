@@ -38,16 +38,16 @@ function openCustomerFormModal(existing = null, onSaved) {
           <input id="cust-name" name="name" type="text" class="admin-input admin-input-full" required value="${escapeHtml(existing?.name || '')}" placeholder="e.g. Elena Vance" />
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="cust-company">Company Name *</label>
-          <input id="cust-company" name="company" type="text" class="admin-input admin-input-full" required value="${escapeHtml(existing?.company || '')}" placeholder="e.g. Northwind Studio" />
+          <label class="admin-label" for="cust-company">Company Name</label>
+          <input id="cust-company" name="company" type="text" class="admin-input admin-input-full" value="${escapeHtml(existing?.company || '')}" placeholder="Optional" />
         </div>
         <div class="admin-field">
           <label class="admin-label" for="cust-email">Email Address *</label>
           <input id="cust-email" name="email" type="email" class="admin-input admin-input-full" required value="${escapeHtml(existing?.email || '')}" placeholder="name@company.com" />
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="cust-phone">Phone Number *</label>
-          <input id="cust-phone" name="phone" type="tel" class="admin-input admin-input-full" required value="${escapeHtml(existing?.phone || '')}" placeholder="+1 (555) 234-8910" />
+          <label class="admin-label" for="cust-phone">Phone Number</label>
+          <input id="cust-phone" name="phone" type="tel" class="admin-input admin-input-full" value="${escapeHtml(existing?.phone || '')}" placeholder="Optional" />
         </div>
         <div class="admin-field admin-field--full">
           <label class="admin-label" for="cust-address">Address</label>
@@ -76,8 +76,8 @@ function openCustomerFormModal(existing = null, onSaved) {
           address: String(fd.get('address') || '').trim(),
         };
 
-        if (!payload.name || !payload.company || !payload.email || !payload.phone) {
-          errEl.textContent = 'Customer name, company, email, and phone are required.';
+        if (!payload.name || !payload.email) {
+          errEl.textContent = 'Customer name and email address are required.';
           errEl.hidden = false;
           return;
         }
@@ -93,7 +93,7 @@ function openCustomerFormModal(existing = null, onSaved) {
             showToast(`Updated ${payload.name}.`);
           } else {
             store.addCustomer(payload);
-            showToast(`Added ${payload.name} (${payload.company}).`);
+            showToast(`Added ${payload.name}${payload.company ? ` (${payload.company})` : ''}.`);
           }
           closeModal();
           onSaved();
@@ -108,12 +108,12 @@ function openCustomerFormModal(existing = null, onSaved) {
 
 function openCustomerDetailModal(customer) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const projects = state.projects.filter((p) => p.customerId === customer.id);
   const invoices = state.invoices.filter((i) => i.customerId === customer.id);
 
   openModal({
-    title: customer.company,
+    title: customer.company || customer.name,
     subtitle: `Primary Contact: ${customer.name}`,
     size: 'lg',
     bodyHtml: `
@@ -172,7 +172,7 @@ function openCustomerDetailModal(customer) {
 
 export function renderCustomersView(root) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const allCustomers = store.getCustomersEnriched();
 
   const q = viewState.search.trim().toLowerCase();
@@ -255,10 +255,10 @@ export function renderCustomersView(root) {
                       <span class="admin-cell-sub">${escapeHtml(c.email)}</span>
                     </td>
                     <td>
-                      <span class="admin-cell-primary">${escapeHtml(c.company)}</span>
+                      <span class="admin-cell-primary">${escapeHtml(c.company || '—')}</span>
                       <span class="admin-cell-sub">${escapeHtml(c.address || 'No address')}</span>
                     </td>
-                    <td class="tabular-nums">${escapeHtml(c.phone)}</td>
+                    <td class="tabular-nums">${escapeHtml(c.phone || '—')}</td>
                     <td class="tabular-nums">${formatDate(c.createdAt)}</td>
                     <td class="tabular-nums">${c.totalProjects}</td>
                     <td class="col-right tabular-nums"><strong>${escapeHtml(formatCurrency(c.totalRevenue, currency))}</strong></td>

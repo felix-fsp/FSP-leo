@@ -4,7 +4,7 @@
 
 import { initTheme } from '../theme.js';
 import { store } from './store.js';
-import { escapeHtml } from './ui.js';
+import { escapeHtml, showToast } from './ui.js';
 import { renderDashboardView } from './views/dashboard.js';
 import { renderCustomersView } from './views/customers.js';
 import { renderProjectsView } from './views/projects.js';
@@ -312,6 +312,9 @@ function updateConnectionIndicator() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
+  store.setSyncErrorHandler((message) => {
+    showToast(`Supabase sync error: ${message}`, 'error');
+  });
 
   const state = store.getState();
   applyAdminAppearance(

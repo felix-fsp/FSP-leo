@@ -42,7 +42,7 @@ function openTimeFormModal(existing = null, onSaved) {
   const projectOptions = state.projects
     .map((p) => {
       const cust = customerMap[p.customerId];
-      return `<option value="${escapeHtml(p.id)}" ${existing?.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)} — ${escapeHtml(cust ? cust.company : '')}</option>`;
+      return `<option value="${escapeHtml(p.id)}" ${existing?.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)} — ${escapeHtml(cust ? cust.company || cust.name : '')}</option>`;
     })
     .join('');
 
@@ -56,16 +56,16 @@ function openTimeFormModal(existing = null, onSaved) {
           <select id="time-project" name="projectId" class="admin-select admin-select-full" required>${projectOptions}</select>
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="time-date">Date *</label>
-          <input id="time-date" name="date" type="date" class="admin-input admin-input-full" required value="${escapeHtml(existing?.date || today)}" />
+          <label class="admin-label" for="time-date">Date</label>
+          <input id="time-date" name="date" type="date" class="admin-input admin-input-full" value="${escapeHtml(existing?.date || today)}" />
         </div>
         <div class="admin-field">
           <label class="admin-label" for="time-hours">Hours Worked *</label>
           <input id="time-hours" name="hours" type="number" min="0.25" max="24" step="0.25" class="admin-input admin-input-full" required value="${escapeHtml(existing?.hours ?? 2.0)}" />
         </div>
         <div class="admin-field admin-field--full">
-          <label class="admin-label" for="time-desc">Task Description *</label>
-          <textarea id="time-desc" name="description" class="admin-textarea admin-textarea-full" required placeholder="Describe the completed task...">${escapeHtml(existing?.description || '')}</textarea>
+          <label class="admin-label" for="time-desc">Task Description</label>
+          <textarea id="time-desc" name="description" class="admin-textarea admin-textarea-full" placeholder="Optional task notes...">${escapeHtml(existing?.description || '')}</textarea>
         </div>
         <div class="admin-field admin-field--full">
           <label style="display:inline-flex;align-items:center;gap:0.5rem;font-size:var(--text-sm);cursor:pointer;">
@@ -90,14 +90,14 @@ function openTimeFormModal(existing = null, onSaved) {
         const fd = new FormData(form);
         const payload = {
           projectId: String(fd.get('projectId') || ''),
-          date: String(fd.get('date') || ''),
+          date: String(fd.get('date') || '') || today,
           hours: Number(fd.get('hours')),
           description: String(fd.get('description') || '').trim(),
           billable: form.querySelector('input[name="billable"]').checked,
         };
 
-        if (!payload.projectId || !payload.date || !payload.description) {
-          errEl.textContent = 'Project, date, and task description are required.';
+        if (!payload.projectId) {
+          errEl.textContent = 'Please select a project.';
           errEl.hidden = false;
           return;
         }
@@ -128,7 +128,7 @@ function openTimeFormModal(existing = null, onSaved) {
 
 export function renderTimeView(root) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const projectMap = Object.fromEntries(state.projects.map((p) => [p.id, p]));
   const customerMap = Object.fromEntries(state.customers.map((c) => [c.id, c]));
 
@@ -260,8 +260,8 @@ export function renderTimeView(root) {
                         <tr>
                           <td class="tabular-nums">${formatDate(t.date)}</td>
                           <td><span class="admin-cell-primary">${escapeHtml(proj ? proj.name : '—')}</span></td>
-                          <td>${escapeHtml(cust ? cust.company : '—')}</td>
-                          <td>${escapeHtml(t.description)}</td>
+                          <td>${escapeHtml(cust ? cust.company || cust.name : '—')}</td>
+                          <td>${escapeHtml(t.description || '—')}</td>
                           <td class="col-right tabular-nums"><strong>${Number(t.hours).toFixed(2)}</strong></td>
                           <td>${statusBadge(t.billable ? 'Billable' : 'Non-billable')}</td>
                           <td class="col-right tabular-nums">${t.billable ? escapeHtml(formatCurrency(amount, currency)) : '—'}</td>

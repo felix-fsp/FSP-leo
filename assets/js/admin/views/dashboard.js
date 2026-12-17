@@ -14,7 +14,7 @@ import { renderInvoiceStatusDonut, renderMonthlyRevenueBarChart } from '../chart
 
 export function renderDashboardView(root) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const stats = store.getDashboardStats();
   const monthlySeries = store.getMonthlyRevenueSeries(6);
   const topCustomers = store
@@ -171,7 +171,7 @@ export function renderDashboardView(root) {
                               <span class="admin-cell-primary tabular-nums">${escapeHtml(inv.number)}</span>
                               <span class="admin-cell-sub">${escapeHtml(inv.quotationNumber || 'Direct')}</span>
                             </td>
-                            <td>${escapeHtml(cust ? cust.company : 'Unknown')}</td>
+                            <td>${escapeHtml(cust ? cust.company || cust.name : 'Unknown')}</td>
                             <td class="tabular-nums">${formatDate(inv.dueDate)}</td>
                             <td>${statusBadge(inv.status)}</td>
                             <td class="col-right tabular-nums">
@@ -249,7 +249,7 @@ export function renderDashboardView(root) {
                         (c) => `
                   <tr>
                     <td>
-                      <span class="admin-cell-primary">${escapeHtml(c.company)}</span>
+                      <span class="admin-cell-primary">${escapeHtml(c.company || c.name)}</span>
                       <span class="admin-cell-sub">${escapeHtml(c.name)}</span>
                     </td>
                     <td class="tabular-nums">${c.totalProjects}</td>

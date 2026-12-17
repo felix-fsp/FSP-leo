@@ -37,11 +37,10 @@ function openProjectFormModal(existing = null, onSaved) {
     return;
   }
 
-  const today = new Date().toISOString().slice(0, 10);
   const customerOptions = state.customers
     .map(
       (c) =>
-        `<option value="${escapeHtml(c.id)}" ${existing?.customerId === c.id ? 'selected' : ''}>${escapeHtml(c.company)} (${escapeHtml(c.name)})</option>`
+        `<option value="${escapeHtml(c.id)}" ${existing?.customerId === c.id ? 'selected' : ''}>${escapeHtml(c.company || c.name)}${c.company ? ` (${escapeHtml(c.name)})` : ''}</option>`
     )
     .join('');
 
@@ -52,30 +51,30 @@ function openProjectFormModal(existing = null, onSaved) {
       <form id="project-form" class="admin-form-grid admin-form-grid--2" novalidate>
         <div class="admin-field">
           <label class="admin-label" for="proj-name">Project Name *</label>
-          <input id="proj-name" name="name" type="text" class="admin-input admin-input-full" required value="${escapeHtml(existing?.name || '')}" placeholder="e.g. Brand System Refresh" />
+          <input id="proj-name" name="name" type="text" class="admin-input admin-input-full" required value="${escapeHtml(existing?.name || '')}" placeholder="e.g. Website Redesign" />
         </div>
         <div class="admin-field">
           <label class="admin-label" for="proj-customer">Customer *</label>
           <select id="proj-customer" name="customerId" class="admin-select admin-select-full" required>${customerOptions}</select>
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="proj-start">Start Date *</label>
-          <input id="proj-start" name="startDate" type="date" class="admin-input admin-input-full" required value="${escapeHtml(existing?.startDate || today)}" />
+          <label class="admin-label" for="proj-start">Start Date</label>
+          <input id="proj-start" name="startDate" type="date" class="admin-input admin-input-full" value="${escapeHtml(existing?.startDate || '')}" />
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="proj-deadline">Deadline *</label>
-          <input id="proj-deadline" name="deadline" type="date" class="admin-input admin-input-full" required value="${escapeHtml(existing?.deadline || today)}" />
+          <label class="admin-label" for="proj-deadline">Deadline</label>
+          <input id="proj-deadline" name="deadline" type="date" class="admin-input admin-input-full" value="${escapeHtml(existing?.deadline || '')}" />
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="proj-rate">Hourly Rate *</label>
-          <input id="proj-rate" name="hourlyRate" type="number" min="0" step="0.01" class="admin-input admin-input-full" required value="${escapeHtml(existing?.hourlyRate ?? 100)}" />
+          <label class="admin-label" for="proj-rate">Hourly Rate</label>
+          <input id="proj-rate" name="hourlyRate" type="number" min="0" step="0.01" class="admin-input admin-input-full" placeholder="0" value="${escapeHtml(existing?.hourlyRate ?? '')}" />
         </div>
         <div class="admin-field">
-          <label class="admin-label" for="proj-budget">Budget *</label>
-          <input id="proj-budget" name="budget" type="number" min="0" step="0.01" class="admin-input admin-input-full" required value="${escapeHtml(existing?.budget ?? 2500)}" />
+          <label class="admin-label" for="proj-budget">Budget</label>
+          <input id="proj-budget" name="budget" type="number" min="0" step="0.01" class="admin-input admin-input-full" placeholder="0" value="${escapeHtml(existing?.budget ?? '')}" />
         </div>
         <div class="admin-field admin-field--full">
-          <label class="admin-label" for="proj-status">Project Status *</label>
+          <label class="admin-label" for="proj-status">Project Status</label>
           <select id="proj-status" name="status" class="admin-select admin-select-full">
             ${['Active', 'Paused', 'Completed']
               .map((st) => `<option value="${st}" ${existing?.status === st ? 'selected' : ''}>${st}</option>`)
@@ -106,14 +105,14 @@ function openProjectFormModal(existing = null, onSaved) {
           customerId: String(fd.get('customerId') || ''),
           startDate: String(fd.get('startDate') || ''),
           deadline: String(fd.get('deadline') || ''),
-          hourlyRate: Number(fd.get('hourlyRate')),
-          budget: Number(fd.get('budget')),
+          hourlyRate: Number(fd.get('hourlyRate') || 0),
+          budget: Number(fd.get('budget') || 0),
           status: String(fd.get('status') || 'Active'),
           description: String(fd.get('description') || '').trim(),
         };
 
-        if (!payload.name || !payload.customerId || !payload.startDate || !payload.deadline) {
-          errEl.textContent = 'Please complete all required project fields.';
+        if (!payload.name || !payload.customerId) {
+          errEl.textContent = 'Project name and customer are required.';
           errEl.hidden = false;
           return;
         }
@@ -144,18 +143,18 @@ function openProjectFormModal(existing = null, onSaved) {
 
 function openProjectDetailModal(project) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const cust = state.customers.find((c) => c.id === project.customerId);
   const logs = state.timeEntries.filter((t) => t.projectId === project.id);
   const totalHrs = logs.reduce((s, l) => s + Number(l.hours || 0), 0);
 
   openModal({
     title: project.name,
-    subtitle: cust ? `${cust.company} · ${cust.name}` : 'Project Details',
+    subtitle: cust ? `${cust.company || cust.name}${cust.company ? ` · ${cust.name}` : ''}` : 'Project Details',
     bodyHtml: `
       <div class="admin-detail-grid">
         <div><p class="admin-detail-label">Status</p><div style="margin-top:4px;">${statusBadge(project.status)}</div></div>
-        <div><p class="admin-detail-label">Customer</p><p class="admin-detail-val">${escapeHtml(cust ? cust.company : '—')}</p></div>
+        <div><p class="admin-detail-label">Customer</p><p class="admin-detail-val">${escapeHtml(cust ? cust.company || cust.name : '—')}</p></div>
         <div><p class="admin-detail-label">Start Date</p><p class="admin-detail-val">${formatDate(project.startDate)}</p></div>
         <div><p class="admin-detail-label">Deadline</p><p class="admin-detail-val">${formatDate(project.deadline)}</p></div>
         <div><p class="admin-detail-label">Hourly Rate</p><p class="admin-detail-val tabular-nums">${escapeHtml(formatCurrency(project.hourlyRate, currency))}/hr</p></div>
@@ -173,7 +172,7 @@ function openProjectDetailModal(project) {
 
 export function renderProjectsView(root) {
   const state = store.getState();
-  const currency = state.settings.financial.currency || 'USD';
+  const currency = state.settings.financial.currency || 'INR';
   const customerMap = Object.fromEntries(state.customers.map((c) => [c.id, c]));
 
   const q = viewState.search.trim().toLowerCase();
@@ -231,7 +230,7 @@ export function renderProjectsView(root) {
             ${state.customers
               .map(
                 (c) =>
-                  `<option value="${escapeHtml(c.id)}" ${viewState.customerId === c.id ? 'selected' : ''}>${escapeHtml(c.company)}</option>`
+                  `<option value="${escapeHtml(c.id)}" ${viewState.customerId === c.id ? 'selected' : ''}>${escapeHtml(c.company || c.name)}</option>`
               )
               .join('')}
           </select>
@@ -270,7 +269,7 @@ export function renderProjectsView(root) {
                             <span class="admin-cell-primary">${escapeHtml(p.name)}</span>
                             <span class="admin-cell-sub">${escapeHtml(p.description.slice(0, 58))}${p.description.length > 58 ? '…' : ''}</span>
                           </td>
-                          <td>${escapeHtml(cust ? cust.company : '—')}</td>
+                          <td>${escapeHtml(cust ? cust.company || cust.name : '—')}</td>
                           <td class="tabular-nums">
                             <span>${formatDate(p.startDate)}</span>
                             <span class="admin-cell-sub">Due ${formatDate(p.deadline)}</span>
